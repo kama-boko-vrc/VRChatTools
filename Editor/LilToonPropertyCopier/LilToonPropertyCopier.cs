@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using static LocalizationUtility;
 
 /// <summary>
 /// 1つのマテリアル(コピー元)から、選択したシェーダープロパティのみを
@@ -28,13 +29,16 @@ public class LilToonPropertyCopier : EditorWindow
     private void OnGUI()
     {
         EditorGUILayout.HelpBox(
-            "アバターを指定すると、使用中のマテリアル一覧が表示されます。\n" +
-            "「元」（コピー元、1つだけ）「先」（コピー先、複数可）にチェックしてください。\n" +
-            "コピー元・コピー先は同じシェーダーである必要があります。",
+            Tr("アバターを指定すると、使用中のマテリアル一覧が表示されます。\n" +
+               "「元」（コピー元、1つだけ）「先」（コピー先、複数可）にチェックしてください。\n" +
+               "コピー元・コピー先は同じシェーダーである必要があります。",
+               "Set an avatar to list the materials it uses.\n" +
+               "Check \"From\" for the source (only one) and \"To\" for the targets (one or more).\n" +
+               "The source and targets must use the same shader."),
             MessageType.Info);
 
         EditorGUI.BeginChangeCheck();
-        EditorGUILayout.LabelField("アバター");
+        EditorGUILayout.LabelField(Tr("アバター", "Avatar"));
         avatarRoot = (Transform)EditorGUILayout.ObjectField(avatarRoot, typeof(Transform), true);
         if (EditorGUI.EndChangeCheck())
         {
@@ -47,7 +51,7 @@ public class LilToonPropertyCopier : EditorWindow
 
             if (avatarMaterials.Count == 0)
             {
-                EditorGUILayout.HelpBox("使用しているマテリアルが見つかりませんでした。", MessageType.Info);
+                EditorGUILayout.HelpBox(Tr("使用しているマテリアルが見つかりませんでした。", "No materials in use were found."), MessageType.Info);
             }
             else
             {
@@ -56,7 +60,7 @@ public class LilToonPropertyCopier : EditorWindow
                     EditorGUILayout.BeginHorizontal();
 
                     bool isSource = mat == sourceMaterial;
-                    bool newIsSource = EditorGUILayout.ToggleLeft("元", isSource, GUILayout.Width(35));
+                    bool newIsSource = EditorGUILayout.ToggleLeft(Tr("元", "From"), isSource, GUILayout.Width(50));
                     if (newIsSource != isSource)
                     {
                         sourceMaterial = newIsSource ? mat : null;
@@ -64,7 +68,7 @@ public class LilToonPropertyCopier : EditorWindow
                     }
 
                     bool isTarget = targetMaterials.Contains(mat);
-                    bool newIsTarget = EditorGUILayout.ToggleLeft("先", isTarget, GUILayout.Width(35));
+                    bool newIsTarget = EditorGUILayout.ToggleLeft(Tr("先", "To"), isTarget, GUILayout.Width(50));
                     if (newIsTarget && !isTarget) targetMaterials.Add(mat);
                     else if (!newIsTarget && isTarget) targetMaterials.Remove(mat);
 
@@ -83,11 +87,13 @@ public class LilToonPropertyCopier : EditorWindow
         int propertyCount = shader.GetPropertyCount();
 
         EditorGUILayout.Space();
-        EditorGUILayout.LabelField($"コピーするプロパティ（全{propertyCount}件）", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField(
+            Tr($"コピーするプロパティ（全{propertyCount}件）", $"Properties to Copy ({propertyCount} total)"),
+            EditorStyles.boldLabel);
 
         EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Button("全選択")) SetAllSelected(true);
-        if (GUILayout.Button("全解除")) SetAllSelected(false);
+        if (GUILayout.Button(Tr("全選択", "Select All"))) SetAllSelected(true);
+        if (GUILayout.Button(Tr("全解除", "Deselect All"))) SetAllSelected(false);
         EditorGUILayout.EndHorizontal();
 
         scroll = EditorGUILayout.BeginScrollView(scroll, GUILayout.ExpandHeight(true));
@@ -110,7 +116,7 @@ public class LilToonPropertyCopier : EditorWindow
         EditorGUILayout.EndScrollView();
 
         EditorGUILayout.Space();
-        if (GUILayout.Button("コピー実行"))
+        if (GUILayout.Button(Tr("コピー実行", "Copy")))
         {
             Execute();
         }
@@ -176,7 +182,9 @@ public class LilToonPropertyCopier : EditorWindow
 
         Undo.CollapseUndoOperations(undoGroup);
 
-        Debug.Log($"[LilToonPropertyCopier] 完了: {targetMaterials.Count}件のマテリアルへ、計{copiedProperties}件のプロパティをコピーしました");
+        Debug.Log("[LilToonPropertyCopier] " + Tr(
+            $"完了: {targetMaterials.Count}件のマテリアルへ、計{copiedProperties}件のプロパティをコピーしました",
+            $"Done: copied {copiedProperties} properties in total to {targetMaterials.Count} materials"));
     }
 
     private void CopyProperty(ShaderPropertyType type, string propName, Material target)

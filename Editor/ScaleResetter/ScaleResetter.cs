@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using UnityEditor;
 using UnityEngine;
+using static LocalizationUtility;
 
 /// <summary>
 /// 指定したTransform配下を再帰的に全てlocalScale(1,1,1)にリセットするエディタ拡張。
@@ -18,14 +19,15 @@ public class ScaleResetter : EditorWindow
     private void OnGUI()
     {
         EditorGUILayout.HelpBox(
-            "指定したTransformとその配下すべてのlocalScaleを(1, 1, 1)にリセットします。",
+            Tr("指定したTransformとその配下すべてのlocalScaleを(1, 1, 1)にリセットします。",
+               "Resets the localScale of the specified Transform and all of its descendants to (1, 1, 1)."),
             MessageType.Info);
 
-        EditorGUILayout.LabelField("対象");
+        EditorGUILayout.LabelField(Tr("対象", "Target"));
         root = (Transform)EditorGUILayout.ObjectField(root, typeof(Transform), true);
 
         EditorGUI.BeginDisabledGroup(root == null);
-        if (GUILayout.Button("スケールを1.0にリセット"))
+        if (GUILayout.Button(Tr("スケールを1.0にリセット", "Reset Scale to 1.0")))
         {
             Execute();
         }
@@ -43,7 +45,9 @@ public class ScaleResetter : EditorWindow
 
         Undo.CollapseUndoOperations(undoGroup);
 
-        Debug.Log($"[ScaleResetter] 完了: {resetCount}件のTransformをスケール1.0にリセットしました");
+        Debug.Log("[ScaleResetter] " + Tr(
+            $"完了: {resetCount}件のTransformをスケール1.0にリセットしました",
+            $"Done: reset the scale of {resetCount} Transforms to 1.0"));
     }
 
     private void ResetRecursive(Transform t)

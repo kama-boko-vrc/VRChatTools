@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using UnityEditor;
 using UnityEngine;
+using static LocalizationUtility;
 
 /// <summary>
 /// 指定したTransformとその配下すべてから、Transform以外の全コンポーネントを再帰的に削除するエディタ拡張。
@@ -18,15 +19,17 @@ public class ArmatureComponentCleaner : EditorWindow
     private void OnGUI()
     {
         EditorGUILayout.HelpBox(
-            "指定したTransformとその配下すべてから、Transform以外の全コンポーネントを再帰的に削除します。\n" +
-            "元に戻す場合はCtrl+Zで取り消せます。",
+            Tr("指定したTransformとその配下すべてから、Transform以外の全コンポーネントを再帰的に削除します。\n" +
+               "元に戻す場合はCtrl+Zで取り消せます。",
+               "Recursively removes every component except Transform from the specified Transform and all of its descendants.\n" +
+               "You can undo this with Ctrl+Z."),
             MessageType.Warning);
 
-        EditorGUILayout.LabelField("対象");
+        EditorGUILayout.LabelField(Tr("対象", "Target"));
         root = (Transform)EditorGUILayout.ObjectField(root, typeof(Transform), true);
 
         EditorGUI.BeginDisabledGroup(root == null);
-        if (GUILayout.Button("Transform以外を削除"))
+        if (GUILayout.Button(Tr("Transform以外を削除", "Remove All Except Transform")))
         {
             Execute();
         }
@@ -44,7 +47,9 @@ public class ArmatureComponentCleaner : EditorWindow
 
         Undo.CollapseUndoOperations(undoGroup);
 
-        Debug.Log($"[ArmatureComponentCleaner] 完了: {removedCount}件のコンポーネントを削除しました");
+        Debug.Log("[ArmatureComponentCleaner] " + Tr(
+            $"完了: {removedCount}件のコンポーネントを削除しました",
+            $"Done: removed {removedCount} components"));
     }
 
     private void RemoveRecursive(Transform t)

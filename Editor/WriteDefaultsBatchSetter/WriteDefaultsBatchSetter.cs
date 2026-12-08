@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
+using static LocalizationUtility;
 
 /// <summary>
 /// アバターを指定すると、使用している全Animator Controller
@@ -33,12 +34,14 @@ public class WriteDefaultsBatchSetter : EditorWindow
     private void OnGUI()
     {
         EditorGUILayout.HelpBox(
-            "アバターを指定すると、使用している全Animator Controllerの全State（サブステート\n" +
-            "マシン含む）についてWrite Defaultsの現在値を集計し、一括でON/OFFに変更できます。",
+            Tr("アバターを指定すると、使用している全Animator Controllerの全State（サブステート\n" +
+               "マシン含む）についてWrite Defaultsの現在値を集計し、一括でON/OFFに変更できます。",
+               "Set an avatar to count the current Write Defaults setting of every State (including\n" +
+               "sub-state machines) in all the Animator Controllers it uses, and turn them all ON or OFF at once."),
             MessageType.Info);
 
         EditorGUI.BeginChangeCheck();
-        EditorGUILayout.LabelField("アバタールート");
+        EditorGUILayout.LabelField(Tr("アバタールート", "Avatar Root"));
         avatarRoot = (Transform)EditorGUILayout.ObjectField(avatarRoot, typeof(Transform), true);
         if (EditorGUI.EndChangeCheck())
         {
@@ -47,7 +50,7 @@ public class WriteDefaultsBatchSetter : EditorWindow
         }
 
         EditorGUI.BeginDisabledGroup(avatarRoot == null);
-        if (GUILayout.Button("スキャン"))
+        if (GUILayout.Button(Tr("スキャン", "Scan")))
         {
             Scan();
         }
@@ -59,33 +62,39 @@ public class WriteDefaultsBatchSetter : EditorWindow
 
         if (summaries.Count == 0)
         {
-            EditorGUILayout.HelpBox("Animator Controllerが見つかりませんでした。", MessageType.Warning);
+            EditorGUILayout.HelpBox(Tr("Animator Controllerが見つかりませんでした。", "No Animator Controllers were found."), MessageType.Warning);
             return;
         }
 
         int totalOn = 0, totalOff = 0, totalStates = 0;
         foreach (ControllerSummary s in summaries)
         {
-            EditorGUILayout.LabelField($"{s.controller.name}: State数 {s.totalStates} / ON {s.onCount} / OFF {s.offCount}");
+            EditorGUILayout.LabelField(Tr(
+                $"{s.controller.name}: State数 {s.totalStates} / ON {s.onCount} / OFF {s.offCount}",
+                $"{s.controller.name}: States {s.totalStates} / ON {s.onCount} / OFF {s.offCount}"));
             totalOn += s.onCount;
             totalOff += s.offCount;
             totalStates += s.totalStates;
         }
 
         EditorGUILayout.Space();
-        EditorGUILayout.LabelField($"合計: State数 {totalStates} / ON {totalOn} / OFF {totalOff}", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField(
+            Tr($"合計: State数 {totalStates} / ON {totalOn} / OFF {totalOff}",
+               $"Total: States {totalStates} / ON {totalOn} / OFF {totalOff}"),
+            EditorStyles.boldLabel);
 
         if (totalOn > 0 && totalOff > 0)
         {
             EditorGUILayout.HelpBox(
-                "ON/OFFが混在しています。VRChatでは意図しない挙動の原因になるため統一を推奨します。",
+                Tr("ON/OFFが混在しています。VRChatでは意図しない挙動の原因になるため統一を推奨します。",
+                   "ON and OFF are mixed. This can cause unexpected behavior in VRChat, so making them consistent is recommended."),
                 MessageType.Warning);
         }
 
         EditorGUILayout.Space();
         EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Button("全StateをONにする")) SetAll(true);
-        if (GUILayout.Button("全StateをOFFにする")) SetAll(false);
+        if (GUILayout.Button(Tr("全StateをONにする", "Set All States ON"))) SetAll(true);
+        if (GUILayout.Button(Tr("全StateをOFFにする", "Set All States OFF"))) SetAll(false);
         EditorGUILayout.EndHorizontal();
     }
 
@@ -108,7 +117,9 @@ public class WriteDefaultsBatchSetter : EditorWindow
         }
 
         hasScanned = true;
-        Debug.Log($"[WriteDefaultsBatchSetter] スキャン完了: Animator Controller {summaries.Count}件");
+        Debug.Log("[WriteDefaultsBatchSetter] " + Tr(
+            $"スキャン完了: Animator Controller {summaries.Count}件",
+            $"Scan complete: {summaries.Count} Animator Controllers"));
     }
 
     private static void CountStates(AnimatorStateMachine sm, ControllerSummary summary)
@@ -143,7 +154,10 @@ public class WriteDefaultsBatchSetter : EditorWindow
 
         Undo.CollapseUndoOperations(undoGroup);
 
-        Debug.Log($"[WriteDefaultsBatchSetter] 完了: {changedCount}件のStateのWrite Defaultsを{(value ? "ON" : "OFF")}に変更しました");
+        string onOff = value ? "ON" : "OFF";
+        Debug.Log("[WriteDefaultsBatchSetter] " + Tr(
+            $"完了: {changedCount}件のStateのWrite Defaultsを{onOff}に変更しました",
+            $"Done: set Write Defaults to {onOff} on {changedCount} States"));
 
         Scan();
     }
