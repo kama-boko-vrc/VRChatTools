@@ -4,6 +4,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;
+using static LocalizationUtility;
 
 /// <summary>
 /// 同一構造のArmature間で、各ボーンのlocalScaleとMA Scale Adjusterコンポーネントをコピーするエディタ拡張。
@@ -28,20 +29,24 @@ public class ArmatureScaleCopier : EditorWindow
     private void OnGUI()
     {
         EditorGUILayout.HelpBox(
-            "同一構造のArmature間で localScale と MA Scale Adjuster をコピーします。\n" +
-            "A: コピー元（アバター本体のArmature）\n" +
-            "B: コピー先（衣装・髪などのArmature）\n" +
-            "Bに存在しないボーンはスキップされます。",
+            Tr("同一構造のArmature間で localScale と MA Scale Adjuster をコピーします。\n" +
+               "A: コピー元（アバター本体のArmature）\n" +
+               "B: コピー先（衣装・髪などのArmature）\n" +
+               "Bに存在しないボーンはスキップされます。",
+               "Copies localScale and MA Scale Adjuster between Armatures with the same structure.\n" +
+               "A: source (the avatar body's Armature)\n" +
+               "B: target (the Armature of an outfit, hair, etc.)\n" +
+               "Bones that don't exist in B are skipped."),
             MessageType.Info);
 
-        EditorGUILayout.LabelField("A (コピー元)");
+        EditorGUILayout.LabelField(Tr("A (コピー元)", "A (Source)"));
         sourceRoot = (Transform)EditorGUILayout.ObjectField(sourceRoot, typeof(Transform), true);
-        EditorGUILayout.LabelField("B (コピー先)");
+        EditorGUILayout.LabelField(Tr("B (コピー先)", "B (Target)"));
         targetRoot = (Transform)EditorGUILayout.ObjectField(targetRoot, typeof(Transform), true);
-        copyScaleAdjuster = EditorGUILayout.Toggle("MA Scale Adjuster もコピー", copyScaleAdjuster);
+        copyScaleAdjuster = EditorGUILayout.Toggle(Tr("MA Scale Adjuster もコピー", "Copy MA Scale Adjuster"), copyScaleAdjuster);
 
         EditorGUI.BeginDisabledGroup(sourceRoot == null || targetRoot == null);
-        if (GUILayout.Button("コピー実行"))
+        if (GUILayout.Button(Tr("コピー実行", "Copy")))
         {
             Execute();
         }
@@ -61,8 +66,11 @@ public class ArmatureScaleCopier : EditorWindow
 
         Undo.CollapseUndoOperations(undoGroup);
 
-        Debug.Log($"[ArmatureScaleCopier] 完了: Scaleコピー {copiedScaleCount}件 / " +
-                  $"ScaleAdjusterコピー {copiedComponentCount}件 / 欠損ボーン {missingBoneCount}件");
+        Debug.Log("[ArmatureScaleCopier] " + Tr(
+            $"完了: Scaleコピー {copiedScaleCount}件 / " +
+            $"ScaleAdjusterコピー {copiedComponentCount}件 / 欠損ボーン {missingBoneCount}件",
+            $"Done: copied {copiedScaleCount} scales / " +
+            $"copied {copiedComponentCount} ScaleAdjusters / {missingBoneCount} missing bones"));
     }
 
     private void CopyRecursive(Transform src, Transform dst)

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
+using static LocalizationUtility;
 
 /// <summary>
 /// アバターを指定すると、Expressions Menu（ラジアルメニュー、サブメニュー含む）と、
@@ -51,6 +52,8 @@ public class AvatarMenuOrganizer : EditorWindow
     private Vector2 scroll;
     private bool hasScanned;
 
+    private static string UnusedSuffix => Tr(" - 未使用", " - Unused");
+
     internal static void ShowWindow()
     {
         AvatarMenuOrganizer window = GetWindow<AvatarMenuOrganizer>("Avatar Menu Organizer");
@@ -60,14 +63,18 @@ public class AvatarMenuOrganizer : EditorWindow
     private void OnGUI()
     {
         EditorGUILayout.HelpBox(
-            "アバターを指定すると、Expressions Menu（ラジアルメニュー）と全Animator Controllerの\n" +
-            "レイヤー・パラメータをまとめて表示します。全項目にチェックボックスがあり、\n" +
-            "メニューコントロールをチェックすると対応するパラメータも自動でチェックされます\n" +
-            "（パラメータ側は手動で解除できます）。「未使用」はあくまで目安表示です。",
+            Tr("アバターを指定すると、Expressions Menu（ラジアルメニュー）と全Animator Controllerの\n" +
+               "レイヤー・パラメータをまとめて表示します。全項目にチェックボックスがあり、\n" +
+               "メニューコントロールをチェックすると対応するパラメータも自動でチェックされます\n" +
+               "（パラメータ側は手動で解除できます）。「未使用」はあくまで目安表示です。",
+               "Set an avatar to list its Expressions Menu (radial menu) together with the layers and\n" +
+               "parameters of all its Animator Controllers. Every item has a checkbox. Checking a menu\n" +
+               "control also checks the parameters it uses (you can uncheck them manually).\n" +
+               "\"Unused\" is only a rough hint."),
             MessageType.Warning);
 
         EditorGUI.BeginChangeCheck();
-        EditorGUILayout.LabelField("アバタールート");
+        EditorGUILayout.LabelField(Tr("アバタールート", "Avatar Root"));
         avatarRoot = (Transform)EditorGUILayout.ObjectField(avatarRoot, typeof(Transform), true);
         if (EditorGUI.EndChangeCheck())
         {
@@ -75,7 +82,7 @@ public class AvatarMenuOrganizer : EditorWindow
         }
 
         EditorGUI.BeginDisabledGroup(avatarRoot == null);
-        if (GUILayout.Button("スキャン"))
+        if (GUILayout.Button(Tr("スキャン", "Scan")))
         {
             Scan();
         }
@@ -93,7 +100,7 @@ public class AvatarMenuOrganizer : EditorWindow
 
         EditorGUILayout.EndScrollView();
 
-        if (GUILayout.Button("選択したメニュー・レイヤー・パラメータを削除"))
+        if (GUILayout.Button(Tr("選択したメニュー・レイヤー・パラメータを削除", "Delete Selected Menus, Layers, and Parameters")))
         {
             DeleteSelected();
         }
@@ -105,17 +112,19 @@ public class AvatarMenuOrganizer : EditorWindow
 
         if (menuNodes.Count == 0)
         {
-            EditorGUILayout.HelpBox("Expressions Menuが見つかりませんでした。", MessageType.Info);
+            EditorGUILayout.HelpBox(Tr("Expressions Menuが見つかりませんでした。", "No Expressions Menu was found."), MessageType.Info);
             return;
         }
 
         foreach (MenuNode node in menuNodes)
         {
-            EditorGUILayout.LabelField($"{node.displayPath}（{node.controls.Count}件）");
+            EditorGUILayout.LabelField(Tr(
+                $"{node.displayPath}（{node.controls.Count}件）",
+                $"{node.displayPath} ({node.controls.Count} controls)"));
 
             foreach (ControlEntry entry in node.controls)
             {
-                string suffix = entry.isUnused ? " - 未使用" : "";
+                string suffix = entry.isUnused ? UnusedSuffix : "";
                 bool current = controlSelected.TryGetValue(entry.key, out bool v) && v;
 
                 EditorGUI.BeginChangeCheck();
@@ -136,8 +145,8 @@ public class AvatarMenuOrganizer : EditorWindow
         }
 
         EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Button("メニュー全選択", GUILayout.Width(100))) SetAllSelected(controlSelected, true);
-        if (GUILayout.Button("メニュー全解除", GUILayout.Width(100))) SetAllSelected(controlSelected, false);
+        if (GUILayout.Button(Tr("メニュー全選択", "Select All"), GUILayout.Width(100))) SetAllSelected(controlSelected, true);
+        if (GUILayout.Button(Tr("メニュー全解除", "Deselect All"), GUILayout.Width(100))) SetAllSelected(controlSelected, false);
         EditorGUILayout.EndHorizontal();
     }
 
@@ -147,7 +156,7 @@ public class AvatarMenuOrganizer : EditorWindow
 
         if (scannedControllers.Count == 0)
         {
-            EditorGUILayout.HelpBox("Animator Controllerが見つかりませんでした。", MessageType.Info);
+            EditorGUILayout.HelpBox(Tr("Animator Controllerが見つかりませんでした。", "No Animator Controllers were found."), MessageType.Info);
             return;
         }
 
@@ -164,29 +173,35 @@ public class AvatarMenuOrganizer : EditorWindow
 
         EditorGUILayout.LabelField(controller.name, EditorStyles.boldLabel);
 
-        EditorGUILayout.LabelField($"レイヤー（{controller.layers.Length}件 / 未使用{info.unusedLayerNames.Count}件）");
+        EditorGUILayout.LabelField(Tr(
+            $"レイヤー（{controller.layers.Length}件 / 未使用{info.unusedLayerNames.Count}件）",
+            $"Layers ({controller.layers.Length} total / {info.unusedLayerNames.Count} unused)"));
         foreach (AnimatorControllerLayer layer in controller.layers)
         {
             int stateCount = layer.stateMachine != null ? layer.stateMachine.states.Length : 0;
-            string suffix = info.unusedLayerNames.Contains(layer.name) ? " - 未使用" : "";
-            string label = $"　{layer.name}（State数: {stateCount}, Weight: {layer.defaultWeight}）{suffix}";
+            string suffix = info.unusedLayerNames.Contains(layer.name) ? UnusedSuffix : "";
+            string details = Tr(
+                $"（State数: {stateCount}, Weight: {layer.defaultWeight}）",
+                $" (States: {stateCount}, Weight: {layer.defaultWeight})");
+            string label = $"　{layer.name}{details}{suffix}";
 
             bool current = info.layerSelected.TryGetValue(layer.name, out bool v) && v;
             info.layerSelected[layer.name] = EditorGUILayout.ToggleLeft(label, current);
         }
 
         EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Button("レイヤー全選択", GUILayout.Width(100))) SetAllSelected(info.layerSelected, true);
-        if (GUILayout.Button("レイヤー全解除", GUILayout.Width(100))) SetAllSelected(info.layerSelected, false);
+        if (GUILayout.Button(Tr("レイヤー全選択", "Select All"), GUILayout.Width(100))) SetAllSelected(info.layerSelected, true);
+        if (GUILayout.Button(Tr("レイヤー全解除", "Deselect All"), GUILayout.Width(100))) SetAllSelected(info.layerSelected, false);
         EditorGUILayout.EndHorizontal();
 
         EditorGUILayout.Space();
-        EditorGUILayout.LabelField(
-            $"パラメータ（全{controller.parameters.Length}件 / 未使用{info.unusedParameterNames.Count}件）");
+        EditorGUILayout.LabelField(Tr(
+            $"パラメータ（全{controller.parameters.Length}件 / 未使用{info.unusedParameterNames.Count}件）",
+            $"Parameters ({controller.parameters.Length} total / {info.unusedParameterNames.Count} unused)"));
 
         foreach (AnimatorControllerParameter p in controller.parameters)
         {
-            string suffix = info.unusedParameterNames.Contains(p.name) ? " - 未使用" : "";
+            string suffix = info.unusedParameterNames.Contains(p.name) ? UnusedSuffix : "";
             string label = $"　{p.name} ({p.type}){suffix}";
 
             bool current = info.parameterSelected.TryGetValue(p.name, out bool v) && v;
@@ -194,8 +209,8 @@ public class AvatarMenuOrganizer : EditorWindow
         }
 
         EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Button("パラメータ全選択", GUILayout.Width(100))) SetAllSelected(info.parameterSelected, true);
-        if (GUILayout.Button("パラメータ全解除", GUILayout.Width(100))) SetAllSelected(info.parameterSelected, false);
+        if (GUILayout.Button(Tr("パラメータ全選択", "Select All"), GUILayout.Width(100))) SetAllSelected(info.parameterSelected, true);
+        if (GUILayout.Button(Tr("パラメータ全解除", "Deselect All"), GUILayout.Width(100))) SetAllSelected(info.parameterSelected, false);
         EditorGUILayout.EndHorizontal();
     }
 
@@ -259,7 +274,9 @@ public class AvatarMenuOrganizer : EditorWindow
         }
 
         hasScanned = true;
-        Debug.Log($"[AvatarMenuOrganizer] スキャン完了: メニュー{menuNodes.Count}件 / Animator Controller{scannedControllers.Count}件");
+        Debug.Log("[AvatarMenuOrganizer] " + Tr(
+            $"スキャン完了: メニュー{menuNodes.Count}件 / Animator Controller{scannedControllers.Count}件",
+            $"Scan complete: {menuNodes.Count} menus / {scannedControllers.Count} Animator Controllers"));
     }
 
     private void CollectMenuTree(Object menu, string path, HashSet<string> declaredParams,
@@ -444,8 +461,11 @@ public class AvatarMenuOrganizer : EditorWindow
 
         Undo.CollapseUndoOperations(undoGroup);
 
-        Debug.Log($"[AvatarMenuOrganizer] 完了: メニュー{deletedControlCount}件 / " +
-                  $"レイヤー{deletedLayerCount}件 / パラメータ{deletedParameterCount}件を削除しました");
+        Debug.Log("[AvatarMenuOrganizer] " + Tr(
+            $"完了: メニュー{deletedControlCount}件 / " +
+            $"レイヤー{deletedLayerCount}件 / パラメータ{deletedParameterCount}件を削除しました",
+            $"Done: deleted {deletedControlCount} menu controls / " +
+            $"{deletedLayerCount} layers / {deletedParameterCount} parameters"));
 
         Scan();
     }
