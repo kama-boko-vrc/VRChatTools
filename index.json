@@ -214,6 +214,25 @@
           },
           "license": "MIT",
           "zipSHA256": "8722dffd423ddd45c7e50d49a5875de0dee68ad8b22cde534a12fe4f4ce239a6"
+        },
+        "1.7.0": {
+          "name": "com.kama-boko-vrc.vrchat-tools",
+          "displayName": "VRChatTools",
+          "version": "1.7.0",
+          "unity": "2022.3",
+          "unityRelease": "22f1",
+          "description": "A collection of Unity editor extensions for modifying VRChat avatars",
+          "author": {
+            "name": "kama-boko-vrc",
+            "url": "https://github.com/kama-boko-vrc"
+          },
+          "url": "https://github.com/kama-boko-vrc/VRChatTools/releases/download/v1.7.0/com.kama-boko-vrc.vrchat-tools-1.7.0.zip",
+          "repository": {
+            "type": "git",
+            "url": "https://github.com/kama-boko-vrc/VRChatTools.git"
+          },
+          "license": "MIT",
+          "zipSHA256": "58e9e2a02c1e2f0fea0c69f17129f6754abc392f0efa8971b5d9013767a620ed"
         }
       }
     }
