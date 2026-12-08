@@ -1,154 +1,160 @@
 # VRChatTools
 
-VRChatアバター改変用のUnityエディタ拡張集。
+English | [日本語](README.ja.md)
 
-## インストール
+A collection of Unity editor extensions for modifying VRChat avatars.
 
-### VCC / ALCOM（推奨）
+## Installation
 
-以下のリンクからリポジトリを追加してください。
+### VCC / ALCOM (recommended)
+
+Add the repository from the link below.
 
 [Add to VCC](https://kama-boko-vrc.github.io/VRChatTools/)
 
-または、VCC/ALCOMの「Settings > Packages > Add Repository」から以下のURLを直接追加することもできます。
+Alternatively, you can add the following URL directly from "Settings > Packages > Add Repository" in VCC/ALCOM.
 
 ```
 https://kama-boko-vrc.github.io/VRChatTools/index.json
 ```
 
-追加後、プロジェクトの「Manage Project」画面から `VRChatTools` パッケージを追加すると、以下の全ツールがまとめて導入されます。
+After adding it, add the `VRChatTools` package from your project's "Manage Project" screen to install all of the tools below at once.
 
-### 手動導入
+### Manual installation
 
-VCC/ALCOMを使わない場合は、各ツールの `.cs` ファイルを直接Unityプロジェクトの `Assets` フォルダ配下（`Editor` フォルダ推奨）にコピーしても利用できます（`#if UNITY_EDITOR` で囲んであるためビルドには含まれません）。
+If you don't use VCC/ALCOM, you can also copy this repository's entire `Editor` folder anywhere under your Unity project's `Assets` folder (the code is wrapped in `#if UNITY_EDITOR`, so it is not included in builds). Every tool uses the shared code in `Editor/Common/`, so copying a single tool's `.cs` file on its own will not work.
 
 ## VRChatToolsHub
 
-全ツールを一覧表示し、選択したツールの簡単な説明を確認しながら開けるハブウィンドウです。どのツールがどんな機能か忘れた時の入り口として使えます。各ツールは個別のメニュー項目を持たず、このハブからのみ開きます。
+A hub window that lists all the tools and lets you open them while reading a short description of the selected one. Use it as the starting point when you forget which tool does what. The tools have no menu items of their own; they can only be opened from this hub.
 
-### 使い方
+### Usage
 
-1. メニューから `Tools > VRChatTools` を開く
-2. 左側の一覧からツールを選ぶと、右側に簡単な説明が表示されます
-3. 「ツールを開く」で、そのツール本体のウィンドウが開きます
+1. Open `Tools > VRChatTools` from the menu
+2. Select a tool from the list on the left to see a short description on the right
+3. Click "Open Tool" to open that tool's window
+
+### Display language
+
+You can switch the display language of all the tools (日本語 / English) from "Language" at the top right of the hub window. By default, the tools are shown in Japanese if your OS language is Japanese, and in English otherwise. Your choice is kept after restarting Unity (per machine and user).
 
 ## ArmatureScaleCopier
 
-同一構造のArmature間で、各ボーンの `localScale` と `MA Scale Adjuster`（型名に "ScaleAdjuster" を含むコンポーネント）をコピーするエディタ拡張です。
+An editor extension that copies each bone's `localScale` and `MA Scale Adjuster` (components whose type name contains "ScaleAdjuster") between Armatures with the same structure.
 
-- A: コピー元（アバター本体のArmature）
-- B: コピー先（衣装・髪など、一部ボーンが欠損している可能性があるArmature）
+- A: source (the avatar body's Armature)
+- B: target (the Armature of an outfit, hair, etc., which may be missing some bones)
 
-### 使い方
+### Usage
 
-1. メニューから `Tools > VRChatTools` を開き、一覧から「Armature Scale Copier」を選んで開く
-2. A（コピー元）とB（コピー先）にそれぞれのArmatureのTransformをドラッグ&ドロップ
-3. 「コピー実行」を押すと、ボーン名が一致する箇所を再帰的にたどりながら `localScale` と `MA Scale Adjuster` をコピー
-   - Bに存在しないボーンはスキップされ、実行後にログで件数が表示されます
+1. Open `Tools > VRChatTools` from the menu, then select "Armature Scale Copier" from the list and open it
+2. Drag and drop the Transform of each Armature into A (Source) and B (Target)
+3. Click "Copy" to walk the bones recursively and copy `localScale` and `MA Scale Adjuster` wherever the bone names match
+   - Bones that don't exist in B are skipped, and their count is shown in the log afterward
 
 ## ScaleResetter
 
-指定したTransformとその配下すべての `localScale` を `(1, 1, 1)` にリセットするエディタ拡張です。
+An editor extension that resets the `localScale` of the specified Transform and all of its descendants to `(1, 1, 1)`.
 
-### 使い方
+### Usage
 
-1. メニューから `Tools > VRChatTools` を開き、一覧から「Scale Resetter」を選んで開く
-2. 「対象」にリセットしたい階層のルートTransformをドラッグ&ドロップ
-3. 「スケールを1.0にリセット」を押すと、対象とその配下すべてのTransformの `localScale` が `(1,1,1)` にリセットされます
+1. Open `Tools > VRChatTools` from the menu, then select "Scale Resetter" from the list and open it
+2. Drag and drop the root Transform of the hierarchy you want to reset into "Target"
+3. Click "Reset Scale to 1.0" to reset the `localScale` of the target and every Transform under it to `(1,1,1)`
 
 ## BlendShapeResetter
 
-指定したTransformとその配下すべてのSkinnedMeshRendererについて、全BlendShapeのWeightを0にリセットするエディタ拡張です。
+An editor extension that resets every BlendShape weight to 0 on all SkinnedMeshRenderers in the specified Transform and all of its descendants.
 
-### 使い方
+### Usage
 
-1. メニューから `Tools > VRChatTools` を開き、一覧から「Blend Shape Resetter」を選んで開く
-2. 「対象」にリセットしたい階層のルートTransformをドラッグ&ドロップ
-3. 「BlendShapeを0にリセット」を押すと、対象とその配下すべてのSkinnedMeshRendererのBlendShape Weightが0にリセットされます（Undo対応、Ctrl+Zで復元可）
+1. Open `Tools > VRChatTools` from the menu, then select "Blend Shape Resetter" from the list and open it
+2. Drag and drop the root Transform of the hierarchy you want to reset into "Target"
+3. Click "Reset BlendShapes to 0" to reset the BlendShape weights of every SkinnedMeshRenderer in the target and under it to 0 (supports Undo; press Ctrl+Z to restore)
 
 ## ArmatureComponentCleaner
 
-指定したTransformとその配下すべてから、Transform以外の全コンポーネントを再帰的に削除するエディタ拡張です。
+An editor extension that recursively removes every component except Transform from the specified Transform and all of its descendants.
 
-### 使い方
+### Usage
 
-1. メニューから `Tools > VRChatTools` を開き、一覧から「Armature Component Cleaner」を選んで開く
-2. 「対象」に処理したい階層のルートTransformをドラッグ&ドロップ
-3. 「Transform以外を削除」を押すと、対象とその配下すべてのGameObjectからTransform以外のコンポーネントが再帰的に削除されます（Undo対応、Ctrl+Zで復元可）
+1. Open `Tools > VRChatTools` from the menu, then select "Armature Component Cleaner" from the list and open it
+2. Drag and drop the root Transform of the hierarchy you want to process into "Target"
+3. Click "Remove All Except Transform" to recursively remove every component except Transform from the target and all GameObjects under it (supports Undo; press Ctrl+Z to restore)
 
 ## LilToonPropertyCopier
 
-1つのマテリアル（コピー元）から、選択したシェーダープロパティのみを複数のマテリアル（コピー先）へ一括コピーするエディタ拡張です。lilToonに限らず、コピー元・コピー先が同じシェーダーであれば利用できます。
+An editor extension that copies only the selected shader properties from one material (the source) to multiple materials (the targets) at once. It isn't limited to lilToon: it works with any shader, as long as the source and targets use the same shader.
 
-### 使い方
+### Usage
 
-1. メニューから `Tools > VRChatTools` を開き、一覧から「LilToon Property Copier」を選んで開く
-2. 「アバター」にアバターのルートを設定すると、使用中のマテリアル一覧が表示されます
-3. 各マテリアルの「元」（コピー元、1つだけ）「先」（コピー先、複数可）にチェックを入れて対象を選択
-4. コピー元のシェーダープロパティ一覧がチェックボックスで表示されるので、コピーしたい項目を選択（全選択/全解除ボタンあり）
-5. 「コピー実行」を押すと、選択したプロパティのみが全コピー先マテリアルへ一括反映されます（Undo対応）
+1. Open `Tools > VRChatTools` from the menu, then select "LilToon Property Copier" from the list and open it
+2. Set your avatar's root in "Avatar" to list the materials it uses
+3. For each material, check "From" (the source, only one) or "To" (the targets, one or more)
+4. The source's shader properties are listed with checkboxes; check the ones you want to copy ("Select All" / "Deselect All" buttons are available)
+5. Click "Copy" to apply only the selected properties to all target materials at once (supports Undo)
 
 ## WriteDefaultsBatchSetter
 
-アバターのルートを指定するだけで、使用している全Animator Controller（VRCAvatarDescriptorの各Playable Layer、配下のAnimatorコンポーネント）の全State（サブステートマシン含む）についてWrite Defaultsの現在値を集計し、一括でON/OFFに変更するエディタ拡張です。ON/OFFが混在している場合は警告表示されます。
+An editor extension that, given just your avatar's root, counts the current Write Defaults setting of every State (including sub-state machines) in all the Animator Controllers the avatar uses (each Playable Layer of the VRCAvatarDescriptor and every Animator component under the avatar), and turns them all ON or OFF at once. A warning is shown when ON and OFF are mixed.
 
-### 使い方
+### Usage
 
-1. メニューから `Tools > VRChatTools` を開き、一覧から「Write Defaults Batch Setter」を選んで開く
-2. 「アバタールート」にアバターのルートを設定
-3. 「スキャン」を押すと、Controllerごと・合計のState数とON/OFF件数が表示されます
-4. 「全StateをONにする」/「全StateをOFFにする」で、全Controllerの全Stateに一括反映されます（Undo対応）
+1. Open `Tools > VRChatTools` from the menu, then select "Write Defaults Batch Setter" from the list and open it
+2. Set your avatar's root in "Avatar Root"
+3. Click "Scan" to show the number of States and the ON/OFF counts for each Controller and in total
+4. Click "Set All States ON" / "Set All States OFF" to apply the setting to every State in every Controller (supports Undo)
 
 ## AvatarMenuOrganizer
 
-アバターのルートを指定するだけで、Expressions Menu（ラジアルメニュー、サブメニュー含む）と、使用している全Animator Controller（VRCAvatarDescriptorの各Playable Layer、配下のAnimatorコンポーネント）のレイヤー・パラメータをまとめて一覧表示するエディタ拡張です。全メニューコントロール・全レイヤー・全パラメータにチェックボックスがあり、選択したものを一括削除できます。
+An editor extension that, given just your avatar's root, lists the Expressions Menu (radial menu, including submenus) together with the layers and parameters of all the Animator Controllers the avatar uses (each Playable Layer of the VRCAvatarDescriptor and every Animator component under the avatar). Every menu control, layer, and parameter has a checkbox, and you can delete the selected ones at once.
 
-メニューコントロールのチェックをONにすると、そのコントロールが参照するパラメータ（parameter/subParameters）のチェックも自動でONになるため、ラジアルメニューの項目とそれが使っていたパラメータをまとめて削除できます（パラメータ側のチェックは手動で解除も可能です）。
+Checking a menu control automatically checks the parameters it references (parameter/subParameters) as well, so you can delete radial menu items together with the parameters they used (you can still uncheck the parameters manually).
 
-「未使用」表示の判定対象（あくまで目安表示で、チェックの有効/無効には影響しません）:
+What is marked as "Unused" (this is only a rough hint; it doesn't check or uncheck anything automatically):
 
-- メニューコントロール: 参照パラメータがVRCExpressionParameters・Animator Controllerのどちらにも見つからない、またはSubMenu参照先が空/欠落している
-- レイヤー: Stateを1つも持たない
-- パラメータ: 通常のTransition / Any State Transition / Entry Transitionの条件（parameter）、StateのMotion Time / Speed / Cycle Offset / Mirrorパラメータ、BlendTree（Direct含む）のBlend Parameter、Expressions Menuのparameter/subParametersのいずれからも参照されていない
+- Menu controls: the referenced parameter exists in neither the VRCExpressionParameters nor any Animator Controller, or the SubMenu reference is empty or missing
+- Layers: the layer has no States
+- Parameters: not referenced by any regular Transition / Any State Transition / Entry Transition condition (parameter), any State's Motion Time / Speed / Cycle Offset / Mirror parameter, any BlendTree's (including Direct) Blend Parameter, or the Expressions Menu's parameter/subParameters
 
-VRCSDKへの直接参照は持たせず、SerializedObject経由でVRCAvatarDescriptor/Expressions Menuのフィールドを読みます。
+It has no direct reference to the VRCSDK; it reads the fields of the VRCAvatarDescriptor and Expressions Menu through SerializedObject.
 
-### 使い方
+### Usage
 
-1. メニューから `Tools > VRChatTools` を開き、一覧から「Avatar Menu Organizer」を選んで開く
-2. 「アバタールート」にアバターのルートを設定
-3. 「スキャン」を押すと、Expressions Menuのツリーと、全Animator Controllerのレイヤー・パラメータがチェックリスト形式で表示されます（デフォルト全解除、それぞれに全選択/全解除ボタンあり）
-4. 「選択したメニュー・レイヤー・パラメータを削除」で、選択した項目のみ一括削除されます（Undo対応）
+1. Open `Tools > VRChatTools` from the menu, then select "Avatar Menu Organizer" from the list and open it
+2. Set your avatar's root in "Avatar Root"
+3. Click "Scan" to show the Expressions Menu tree and the layers and parameters of all Animator Controllers as checklists (everything is unchecked by default, and each list has "Select All" / "Deselect All" buttons)
+4. Click "Delete Selected Menus, Layers, and Parameters" to delete only the selected items at once (supports Undo)
 
 ## QuickPrefabPlacer
 
-複数のプレハブを登録しておき、ヒエラルキーの右クリックメニュー（GameObjectメニュー）から一覧選択でワンクリック配置できるエディタ拡張です。登録内容はEditorPrefsに保存され、プロジェクト内で永続化されます（マシン/ユーザーごと）。
+An editor extension that lets you register multiple prefabs and place any of them in one click by choosing it from the Hierarchy right-click menu (GameObject menu). Registrations are saved to EditorPrefs and persist (per machine and user).
 
-### 使い方
+### Usage
 
-1. メニューから `Tools > VRChatTools` を開き、一覧から「Quick Prefab Placer」を選んで開く
-2. 「+ プレハブを追加」で配置したいプレハブを登録（複数可、`-`で削除）
-3. ヒエラルキーを右クリック（またはGameObjectメニュー）→「prefabを配置」にカーソルを合わせると、登録済みプレハブ名のサブメニューが表示されます
-4. サブメニューから選ぶと、選択中のオブジェクトの子として配置されます（未選択時はシーン直下、Undo対応）
-   - 配置先に同名オブジェクトが既にある場合は、Unityの重複名規則に倣い `(1)`, `(2)`... を付けて自動的に名前が重複しないようにします
+1. Open `Tools > VRChatTools` from the menu, then select "Quick Prefab Placer" from the list and open it
+2. Click "+ Add Prefab" to register the prefabs you want to place (you can register several; click `-` to remove one)
+3. Right-click in the Hierarchy (or open the GameObject menu) and hover over "Place Prefab" to see a submenu listing the registered prefabs
+4. Choose one from the submenu to place it as a child of the selected object (at the scene root if nothing is selected; supports Undo)
+   - If an object with the same name already exists there, `(1)`, `(2)`... is appended automatically, following Unity's duplicate naming rule, so that names don't collide
 
 ## TextureCompressionBatchSetter
 
-アバターのルートを指定するだけで、使用している全マテリアルのテクスチャプロパティを集め、圧縮品質を一括で高品質（High Quality）に変更するエディタ拡張です。解像度（Max Size）など他のインポート設定には触れません。
+An editor extension that, given just your avatar's root, collects the texture properties of every material the avatar uses and changes their compression quality to High Quality at once. Other import settings such as resolution (Max Size) are not touched.
 
-インポート設定（.meta）への変更のため、他のツールと異なりCtrl+Zでは元に戻せません。事前にプロジェクトのバックアップを取ってから使用することを強く推奨します。
+Because this changes import settings (.meta), unlike the other tools it cannot be undone with Ctrl+Z. It is strongly recommended to back up your project before using it.
 
-### 使い方
+### Usage
 
-1. メニューから `Tools > VRChatTools` を開き、一覧から「Texture Compression Batch Setter」を選んで開く
-2. 「アバター」にアバターのルートを設定すると、使用中のテクスチャ一覧と現在の圧縮品質が表示されます
-3. 「圧縮品質を高品質に変更」を押すと、対象テクスチャ全件の圧縮品質が高品質に変更され、再インポートされます
+1. Open `Tools > VRChatTools` from the menu, then select "Texture Compression Batch Setter" from the list and open it
+2. Set your avatar's root in "Avatar" to list the textures it uses along with their current compression quality
+3. Click "Set Compression to High Quality" to change the compression quality of all listed textures to High Quality and reimport them
 
-## 免責事項
+## Disclaimer
 
-本リポジトリのツール群は主にClaude Codeによって実装されており、作者はレビュワーとして関わっています。
+The tools in this repository are mainly implemented by Claude Code, with the author involved as a reviewer.
 
-本ツールの使用によって生じたアバターデータの破損・消失、意図しない改変、その他いかなる損害についても、作者は一切の責任を負いません。すべて自己責任でご利用ください。特にレイヤー・パラメータ・メニューの削除やWrite Defaultsの一括変更など、元に戻しづらい操作を行うツールについては、事前にプロジェクトのバックアップを取ってから使用することを強く推奨します。
+The author accepts no responsibility whatsoever for any corruption or loss of avatar data, unintended modifications, or any other damage resulting from the use of these tools. Use them entirely at your own risk. It is strongly recommended to back up your project before using tools that perform operations that are hard to undo, especially deleting layers, parameters, or menus, or changing Write Defaults in bulk.
 
 ## License
 

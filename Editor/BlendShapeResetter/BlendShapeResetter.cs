@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using UnityEditor;
 using UnityEngine;
+using static LocalizationUtility;
 
 /// <summary>
 /// 指定したTransform配下の全SkinnedMeshRendererについて、全BlendShapeのWeightを
@@ -19,15 +20,17 @@ public class BlendShapeResetter : EditorWindow
     private void OnGUI()
     {
         EditorGUILayout.HelpBox(
-            "指定したTransformとその配下すべてのSkinnedMeshRendererについて、\n" +
-            "全BlendShapeのWeightを0にリセットします。",
+            Tr("指定したTransformとその配下すべてのSkinnedMeshRendererについて、\n" +
+               "全BlendShapeのWeightを0にリセットします。",
+               "Resets every BlendShape weight to 0 on all SkinnedMeshRenderers\n" +
+               "in the specified Transform and all of its descendants."),
             MessageType.Info);
 
-        EditorGUILayout.LabelField("対象");
+        EditorGUILayout.LabelField(Tr("対象", "Target"));
         root = (Transform)EditorGUILayout.ObjectField(root, typeof(Transform), true);
 
         EditorGUI.BeginDisabledGroup(root == null);
-        if (GUILayout.Button("BlendShapeを0にリセット"))
+        if (GUILayout.Button(Tr("BlendShapeを0にリセット", "Reset BlendShapes to 0")))
         {
             Execute();
         }
@@ -48,7 +51,9 @@ public class BlendShapeResetter : EditorWindow
 
         Undo.CollapseUndoOperations(undoGroup);
 
-        Debug.Log($"[BlendShapeResetter] 完了: {resetCount}件のSkinnedMeshRendererのBlendShapeを0にリセットしました");
+        Debug.Log("[BlendShapeResetter] " + Tr(
+            $"完了: {resetCount}件のSkinnedMeshRendererのBlendShapeを0にリセットしました",
+            $"Done: reset BlendShapes to 0 on {resetCount} SkinnedMeshRenderers"));
     }
 
     private void ResetRenderer(SkinnedMeshRenderer renderer)
